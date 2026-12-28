@@ -1,0 +1,21 @@
+Task recipe (DB-M4 hand-threading a leveling leg into a cabinet; the task's own definition and the fixed furniture, no object positions):
+- Goal: pick up the leveling leg from its holder with your left hand, put its stud on the free bracket hole of the base
+  cabinet on your left, and turn it in by hand until the thread has taken it.
+- The leg: one leveling leg, about 34 x 34 x 59 mm, weighing about 0.07 kg. It is an M10 x 1.25 stud, threaded for 47 mm
+  from its tip up to a hex, with a lock nut and a rubber pad at the other end. The thread is right-handed and advances
+  1.25 mm per turn. The leg stands stud down in a holder on the workstation to your left; the holder is a square post
+  28 mm wide with a 10.8 mm square bore, 25 mm deep.
+- Fixed furniture: the workbench stands in front of you: its top is at z 0.74 m, its near edge about 0.35 m ahead of the
+  base, its far edge about 1.35 m ahead, and it spans about y +0.40 to -1.40 m. The workstation stands on your left: its
+  top is at z 0.75 m, its near edge about 0.42 m to the left of the base (y +0.42 m), its far edge about y +1.22 m, and it
+  reaches from about 0.40 m ahead of the base to 1.00 m behind it. On the workbench lies a pallet, 0.70 x 0.68 x 0.04 m,
+  its top at z 0.78 m, and on the pallet lies the base cabinet, upside down, 0.68 x 0.66 m and 0.086 m high; the cabinet
+  does not move during the episode. Its four brackets have vertical holes whose mouths are at z 0.854 m. The two far
+  brackets already carry legs; the target hole is the near left one.
+- Success, which ends the episode: the tip of the stud is at least 9.33 mm below the mouth of the target hole (the thread
+  catches at 8.08 mm, and one full turn past that is 1.25 mm more), within 0.6 mm of the hole's axis and tilted at most
+  2 degrees from it, and this has held for 0.5 s. Whether the hand has let go is not checked.
+- Failure, which ends the episode: the leg falls below z 0.70 m. Otherwise the episode ends when its time runs out.
+- Start: you start slightly crouched, the torso turned 45 degrees to the left and the head pitched down 52 degrees, with
+  both forearms forward. The right hand is open; the left thumb, index, middle and ring fingers are partly bent and the
+  left little finger is straight. Each turn's state gives where your hands are. The torso and the neck can turn (body).

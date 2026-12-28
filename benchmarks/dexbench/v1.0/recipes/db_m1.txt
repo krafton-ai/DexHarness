@@ -1,0 +1,18 @@
+Task recipe (DB-M1 picking up a detergent drawer and inserting it into a washing machine; the task's own definition and the fixed furniture, no object positions):
+- Goal: pick up the detergent drawer from the workstation in front of you and insert it into the washing machine's
+  drawer slot, to your right, until it is seated.
+- The drawer: one detergent drawer, about 0.20 m wide, 0.54 m long and 0.09 m high, weighing 0.55 kg, lying flat on the
+  worktop of the workstation ahead of you.
+- Fixed furniture: the workstation stands straight ahead. Its worktop is at z 0.75 m; its near edge is about 0.55 m ahead
+  of the base, its far edge about 1.35 m, and it spans about y -0.40..+1.00 m. At its far side a back panel, a shelf and
+  a canopy rise to z 1.60 m. A low pallet runs along your right side: its near edge is about 0.50 m to the right of the
+  base (y -0.50 m), its far edge about y -1.46 m, it reaches from about 1.35 m ahead of the base to about 1.05 m behind
+  it, and its top is at z 0.25 m. The washing machine stands on that pallet and cannot be pushed away; where it stands
+  differs between episodes. Its drawer slot runs level into the machine, at z 1.16 m, and the drawer enters the slot's
+  rails 0.35 m before its seat.
+- Success, which ends the episode: the drawer is seated: along the slot it is at most 1 mm short of or 2 mm past its
+  seat, it is within 2 mm of the slot's centre line sideways and in height, turned less than 1.0 degree from the slot in
+  any direction, and moving slower than 0.01 m/s, and all of this has held for 0.5 s. Letting go is not checked.
+- Failure, which ends the episode: the drawer falls below z 0.20 m. Otherwise the episode ends when its time runs out.
+- Start: you start crouched, facing the workstation, both hands open and empty, raised in front of you, and the head
+  looking down; each turn's state gives where your hands are. The torso and the neck can turn (body).

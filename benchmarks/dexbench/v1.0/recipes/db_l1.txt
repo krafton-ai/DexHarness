@@ -1,0 +1,14 @@
+Task recipe (DB-L1 picking polybags off a moving conveyor; the task's own definition and the fixed furniture, no object positions):
+- Goal: pick every polybag off the conveyor to your left and put it in the tote to your right, and let the boxes pass.
+- The items: three polybags and two cardboard boxes come along the conveyor, one after another.
+- The bags: soft, filled courier bags (deformable), about 0.20 x 0.28 m to 0.35 x 0.41 m and 7 to 8 cm thick, weighing about 0.20 to 0.30 kg.
+- The boxes: cardboard boxes of about 0.22 x 0.19 x 0.09 m, 0.27 x 0.18 x 0.15 m or 0.34 x 0.25 x 0.21 m. They are not to be picked.
+- Fixed furniture, the conveyor: it runs along your left side, its belt moving at 0.2 m/s from ahead of you to behind you (along the base -x direction). The clear width of the belt spans about y +0.45..+1.15 m, its surface is at z 0.81 m, and it reaches from about 1.63 m ahead of the base to about 0.25 m behind it.
+- Fixed furniture, the tote: one tote stands to your right; its inside spans about x -0.16..+0.62 m and y -0.95..-0.41 m, its floor is at z 0.76 m and its rim at z 1.01 m.
+- A bag is placed when at least half of its particles are inside the tote, between floor and rim, and it moves slower than 0.1 m/s on average, and has done so for 0.5 s.
+- Success: the first two bags, in the order they come along the conveyor, are placed before any failure. The episode ends when all three bags are placed, at the first failure, or when its time runs out; a failure after the first two bags are placed does not undo the success.
+- Failure, which ends the episode: a bag is dropped, its centre below z 0.45 m with less than 5% of its particles in the tote.
+- Failure, which ends the episode: a bag is missed, that is, still lying on the belt (its lowest point less than 5 cm above the belt's surface) when its leading edge reaches the line at x -0.20 m, 0.20 m behind the base centre.
+- Failure, which ends the episode: a box is disturbed, that is, moved more than 2 cm across the belt, turned more than 5 degrees or lifted more than 1 cm from how the belt carries it.
+- Otherwise the episode ends when its time runs out.
+- Start: you start crouched beside the conveyor, facing against the direction the belt moves, with the hands open and the head turned left and tipped down; each turn's state gives where your hands are. The torso and the neck can turn (body).

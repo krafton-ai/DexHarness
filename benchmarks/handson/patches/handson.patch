@@ -1,0 +1,425 @@
+diff --git a/handson/handson/evaluation/native.py b/handson/handson/evaluation/native.py
+index 356b40ee374b7df1ae25dd88d08d5863fcb8e51e..881b66a386fe90cee02f7a9f437e41f57c5c6c5e 100644
+--- a/handson/handson/evaluation/native.py
++++ b/handson/handson/evaluation/native.py
+@@ -128,6 +128,8 @@ def run_episode(task, output, *, seed=0, policy=None, diagnostic_steps=0, render
+         install_launcher(physics_backend)
+         from ..sim.isaaclab.abc_collection_env import HandsOnABCIsaacLabEnv
+         install_native_camera_creation(HandsOnABCIsaacLabEnv)
++        from .policy_extras import install as install_policy_extras
++        install_policy_extras()  # opt-in only (EXT_HANDSON_PAD_FORCES); a no-op by default
+         if physics_backend == "physx":
+             adapter.prepare_cameras()
+             install_native_trace(task, output, paper_variant)
+diff --git a/handson/handson/evaluation/policy.py b/handson/handson/evaluation/policy.py
+index ca4d03a6bf91914be17da92f6ee86ebe139b1467..4c4b587ea585bc41536b2093c61b6c4eb1dff7a4 100644
+--- a/handson/handson/evaluation/policy.py
++++ b/handson/handson/evaluation/policy.py
+@@ -2,6 +2,8 @@
+ import http.client
+ import io
+ import json
++import os
++from pathlib import Path
+ import socket
+ import time
+ import urllib.error
+@@ -22,7 +24,7 @@ class HoldTransport:
+     def start(self):
+         return dict(diagnostic_only=True, action_dim=52)
+ 
+-    def predict(self, state, images, index, seed):
++    def predict(self, state, images, index, seed, extra=None):
+         return np.repeat(np.asarray(state, dtype=np.float32)[None], self.horizon, axis=0)
+ 
+     def close(self):
+@@ -41,7 +43,7 @@ class HTTPTransport:
+         with self.opener.open(self.config["endpoint"], timeout=30) as response:
+             return json.load(response)
+ 
+-    def predict(self, state, images, index, seed):
++    def predict(self, state, images, index, seed, extra=None):
+         c = self.config
+         wire = c.get("front_wire_key", "front")
+         require(wire in ("front", "base"), "Unknown policy image key")
+@@ -75,18 +77,25 @@ class OpenPITransport:
+     def __init__(self, config):
+         self.config = config
+         self.client = None
++        self.last = {}
+ 
+     def start(self):
+         from openpi_client.websocket_client_policy import WebsocketClientPolicy
+-        self.client = WebsocketClientPolicy(host=self.config["host"], port=self.config["port"])
++        key_file = self.config.get("policy_key_file") or os.environ.get("EXT_HANDSON_POLICY_KEY_FILE")
++        options = {}
++        if key_file:
++            require(self.config["host"] == "127.0.0.1", "Use a loopback policy host")
++            options["api_key"] = Path(key_file).read_text().strip()
++        self.client = WebsocketClientPolicy(host=self.config["host"], port=self.config["port"], **options)
+         return self.client.get_server_metadata()
+ 
+-    def predict(self, state, images, index, seed):
++    def predict(self, state, images, index, seed, extra=None):
+         c = self.config
+         wire = c.get("front_wire_key", "base")
+-        return self.client.infer(dict(state=state, **{wire: images["main"]},
++        self.last = self.client.infer(dict(state=state, **{wire: images["main"]},
+             wrist_left=images["wrist_left"], wrist_right=images["wrist_right"],
+-            prompt=c["prompt"]))["actions"]
++            prompt=c["prompt"], **(extra or {})))
++        return self.last["actions"]
+ 
+     def close(self):
+         close = getattr(self.client, "close", None)
+@@ -113,18 +122,27 @@ class PolicyClient:
+             write_new(self.output / "READY.json", metadata)
+         return metadata
+ 
+-    def predict(self, state, images, index, seed):
++    def predict(self, state, images, index, seed, extra=None, fresh=True):
+         # Preserve websocket/diagnostic evidence. HTTP observations are already
+         # represented by the videos and steps.jsonl, without per-request files.
+-        if self.kind != "http_physical_eef52":
++        # With opt-in extras (policy_extras.py) they go to extras.jsonl, and the
++        # images only when they are new (EXT_HANDSON_RENDER_ON_REQUEST).
++        if self.kind != "http_physical_eef52" and fresh:
+             np.savez(self.output / f"input_{index:03d}.npz", state=state,
+                      front=images["main"], wrist_left=images["wrist_left"],
+                      wrist_right=images["wrist_right"])
+-        actions = self.transport.predict(state, images, index, seed)
++        if extra:
++            with (self.output / "extras.jsonl").open("a") as f:
++                f.write(json.dumps({"request": index, **{k: np.asarray(v).tolist() for k, v in extra.items()}}) + "\n")
++        actions = self.transport.predict(state, images, index, seed, extra)
+         actions = validate_actions(actions, self.config.get("action_horizon", 30))
+         if self.kind == "openpi_websocket":
+             np.save(self.output / f"actions_{index:03d}.npy", actions)
+         return actions
+ 
++    def render_next(self):
++        """Opt-in (EXT_HANDSON_RENDER_ON_REQUEST): whether the policy's last response asked for new images after this step."""
++        return bool(getattr(self.transport, "last", {}).get("render_next", False))
++
+     def close(self):
+         self.transport.close()
+diff --git a/handson/handson/evaluation/policy_extras.py b/handson/handson/evaluation/policy_extras.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..00398cfb4f8934376701b130785f4cb17cff0536
+--- /dev/null
++++ b/handson/handson/evaluation/policy_extras.py
+@@ -0,0 +1,177 @@
++"""Opt-in policy observation extras for an external harness (not part of handson-eval-v1; every switch is off by default).
++
++The switches are named EXT_HANDSON_*, not HANDSON_*: task_contracts.configure() deletes every HANDSON_* variable before a run.
++
++EXT_HANDSON_PAD_FORCES=1      `pad_force_N` (10,): the compressive load along each Wuji fingertip pad's normal, newtons, right thumb..pinky
++                          then left thumb..pinky; `pad_force_net_N` (10,): the magnitude of the net contact force on the same bodies.
++                          The pad body is each finger's last link `<side>_finger<n>_link4`, which carries the tip mesh; the pad faces
++                          its +x axis. PhysxContactReportAPI (threshold 0) is authored on those ten bodies before the first PhysX reset
++                          (install()), and one RigidContactView per body reads the last substep.
++EXT_HANDSON_ARM_JOINTS=1      `arm_joint_pos` and `arm_joint_target` (14,): the measured ROKAE joint positions and the joint position targets
++                          the native IK applied, right joint1..7 then left joint1..7, radians.
++                          arm_control_enabled gives right/left drive availability from the controller receipt when known.
++EXT_HANDSON_RENDER_ON_REQUEST=1  with action horizon 1 and render stride 1, the cameras render after a step only when the policy's last
++                          response held `render_next: true` (and at the episode's end), instead of after every step. The policy gets
++                          `images_fresh` (bool) and `image_step` (the step its images were rendered after). Rendering never advances
++                          physics (render_probe checks it), so outcomes do not change; only which steps have new pictures.
++EXT_HANDSON_TIME_LEFT=1       `time_left_s`: the evaluated episode's control steps not yet run times the control period (the published
++                          budget, or a diagnostic's shorter bound), as DexBench's state gives it.
++"""
++import os
++
++import numpy as np
++
++SIDES = ("right", "left")
++PAD_BODIES = tuple(f"{side}_finger{n}_link4" for side in SIDES for n in range(1, 6))
++
++
++def _on(name):
++    return os.environ.get(name, "0").strip().lower() in ("1", "true", "yes", "on")
++
++
++def pads_enabled():
++    return _on("EXT_HANDSON_PAD_FORCES")
++
++
++def arm_joints_enabled():
++    return _on("EXT_HANDSON_ARM_JOINTS")
++
++
++def render_on_request():
++    return _on("EXT_HANDSON_RENDER_ON_REQUEST")
++
++
++def time_left_enabled():
++    return _on("EXT_HANDSON_TIME_LEFT")
++
++
++def any_enabled():
++    return pads_enabled() or arm_joints_enabled() or render_on_request() or time_left_enabled()
++
++
++_AUTHORED = []
++
++
++def _author_pad_reports(stage):
++    """PhysxContactReportAPI (threshold 0) on every rigid body named like a pad body; returns the paths."""
++    from pxr import PhysxSchema, Usd, UsdPhysics
++    paths = []
++    for prim in Usd.PrimRange(stage.GetPseudoRoot()):
++        if prim.GetName() in PAD_BODIES and prim.HasAPI(UsdPhysics.RigidBodyAPI):
++            api = PhysxSchema.PhysxContactReportAPI(prim) if prim.HasAPI(PhysxSchema.PhysxContactReportAPI) \
++                else PhysxSchema.PhysxContactReportAPI.Apply(prim)
++            api.CreateThresholdAttr().Set(0.0)
++            paths.append(str(prim.GetPath()))
++    return paths
++
++
++def install():
++    """Author the pad bodies' contact reports once per environment, at the start of default_appearance.install_environment, which every
++    native scene runs "once after native scene construction, before its first physics reset" (authoring the API after the reset would
++    invalidate PhysX views). Done before that function's physics fingerprint, so its before/after check and every later
++    verify_environment see the same physical scene. Call before the scene is built; a no-op unless EXT_HANDSON_PAD_FORCES=1."""
++    if not pads_enabled():
++        return
++    from ..sim.isaaclab import default_appearance
++    if getattr(default_appearance.install_environment, "_ext_pad_reports", False):
++        return
++    original = default_appearance.install_environment
++
++    def install_environment(environment):
++        if getattr(environment, "default_appearance_report", None) is None and not getattr(environment, "_ext_pad_reports", None):
++            found = _author_pad_reports(environment._stage)
++            _AUTHORED[:] = sorted(set(_AUTHORED) | set(found)); environment._ext_pad_reports = found
++            print(f"[HandsOn/policy_extras] pad contact reports on {len(found)} bodies before the first physics reset", flush=True)
++        return original(environment)
++
++    install_environment._ext_pad_reports = True
++    default_appearance.install_environment = install_environment
++
++
++def _host(value):
++    if hasattr(value, "detach"):
++        value = value.detach().cpu().numpy()
++    return np.asarray(value, dtype=np.float64)
++
++
++def _quat_wxyz_to_R(q):
++    w, x, y, z = q / np.linalg.norm(q)
++    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
++                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
++                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
++
++
++def arm_control_enabled(env):
++    """Read the actual controller dispatch, in EEF52 order. Silence means unknown."""
++    if getattr(env, "_direct_hand_control", False):
++        return None
++    modes = getattr(env, "_eef52_arm_modes", None)
++    if not isinstance(modes, tuple) or len(modes) != 2:
++        return None
++    # Only the full-pose DLS controller is calibrated for extended arm planning.
++    # The reset call can dispatch to an enabled arm with no command yet.
++    if any(mode not in ("idle", "isaaclab_dls", "inactive") for mode in modes):
++        return None
++    return np.asarray([mode != "inactive" for mode in modes], dtype=bool)
++
++
++class Extras:
++    """Reads the enabled extras from a running native environment; created after the native reset."""
++
++    def __init__(self, env):
++        self.env = env
++        print(f"[HandsOn/policy_extras] on: pads={pads_enabled()} arm_joints={arm_joints_enabled()} "
++              f"render_on_request={render_on_request()} time_left={time_left_enabled()}", flush=True)
++        self.pads = pads_enabled()
++        self.arms = arm_joints_enabled()
++        self.views, self.body_index, self.receipt = {}, {}, {}
++        if self.pads:
++            sim_view = next(iter(env._robots.values()))._physics_sim_view
++            for side in SIDES:
++                robot = env._robots[side]; names = list(robot.body_names)
++                root = str(robot.cfg.prim_path).replace(".*", "").rstrip("/")
++                for n in range(1, 6):
++                    body = f"{side}_finger{n}_link4"
++                    if names.count(body) != 1:
++                        raise ValueError(f"pad body missing or ambiguous: {body}")
++                    self.body_index[body] = names.index(body)
++                    paths = [p for p in _AUTHORED if p.rsplit("/", 1)[-1] == body and p.startswith(root)] or \
++                            [p for p in _AUTHORED if p.rsplit("/", 1)[-1] == body]
++                    if len(paths) != 1:
++                        raise ValueError(f"pad body {body}: {len(paths)} authored contact reports under {root}: {paths}")
++                    view = sim_view.create_rigid_contact_view(paths[0], filter_patterns=[], max_contact_data_count=0)
++                    if view is None or int(view.sensor_count) != 1:
++                        raise ValueError(f"no contact view for {paths[0]}")
++                    self.views[body] = view; self.receipt[body] = paths[0]
++            print(f"[HandsOn/policy_extras] pad views: {self.receipt}", flush=True)
++
++    def read(self, time_left_s=None):
++        out = {}
++        env = self.env
++        if time_left_enabled():
++            out["time_left_s"] = np.asarray(round(float(time_left_s), 3))
++        if self.pads:
++            dt = float(env._physics_dt); normal, net = [], []
++            for side in SIDES:
++                robot = env._robots[side]; state = _host(robot.data.body_state_w)[0]
++                for n in range(1, 6):
++                    body = f"{side}_finger{n}_link4"
++                    force = _host(self.views[body].get_net_contact_forces(dt)).reshape(-1, 3)[0]
++                    quat = state[self.body_index[body], 3:7].copy()
++                    if getattr(env, "_isaaclab_uses_xyzw", False):
++                        quat = quat[[3, 0, 1, 2]]
++                    pad_out = _quat_wxyz_to_R(quat)[:, 0]  # the pad faces the link's +x axis
++                    normal.append(max(0.0, -float(force @ pad_out))); net.append(float(np.linalg.norm(force)))
++            out["pad_force_N"] = np.asarray(normal, dtype=np.float32)
++            out["pad_force_net_N"] = np.asarray(net, dtype=np.float32)
++        if self.arms:
++            enabled = arm_control_enabled(env)
++            if enabled is not None:
++                out["arm_control_enabled"] = enabled
++            pos, target = [], []
++            for side in SIDES:
++                robot = env._robots[side]; ids = list(env._arm_joint_ids[side])
++                pos.extend(_host(robot.data.joint_pos)[0, ids]); target.extend(_host(env._joint_targets[side])[0, ids])
++            out["arm_joint_pos"] = np.asarray(pos, dtype=np.float32)
++            out["arm_joint_target"] = np.asarray(target, dtype=np.float32)
++        return out
+diff --git a/handson/handson/evaluation/rollout.py b/handson/handson/evaluation/rollout.py
+index fd652bb9f0f8c180c36190bec9a1cb83d91291b4..575ea8ffdec44fdfa81b2b61bec579ab9a381b3e 100644
+--- a/handson/handson/evaluation/rollout.py
++++ b/handson/handson/evaluation/rollout.py
+@@ -87,6 +87,7 @@ def run(env, job, output, number, seed, capture):
+     import numpy as np
+     from PIL import Image
+     from .cameras import render_probe
++    from . import policy_extras
+     adapter = TASKS[job['task']].evaluation_adapter(job.get('paper_variant'))
+     control = EEF52Control(env)
+     cfg = job['policy_probe']
+@@ -120,6 +121,12 @@ def run(env, job, output, number, seed, capture):
+     tick0 = physics_tick(env)
+     policy, videos = PolicyClient(cfg, folder), None
+     executed, frame_steps, returned, reason = 0, [0], None, None
++    # Opt-in observation extras for an external harness (policy_extras.py); all off by default.
++    extras = policy_extras.Extras(env) if policy_extras.any_enabled() else None
++    on_request = policy_extras.render_on_request()
++    require(not on_request or (horizon == 1 and schedule.stride == 1),
++            'EXT_HANDSON_RENDER_ON_REQUEST needs action horizon 1 and render stride 1')
++    fresh, image_step = True, 0
+     write_new(folder/'PROTOCOL.json', dict(**spec, cadence=schedule.receipt(),
+         seed=seed, prompt=cfg['prompt'], native_time_limit=original_limit,
+         evaluated_time_limit=env._time_limit, evaluation_budget=budget,
+@@ -137,8 +144,14 @@ def run(env, job, output, number, seed, capture):
+         with (folder/'steps.jsonl').open('x') as events:
+             for request_index in range(math.ceil(bound/horizon)):
+                 state, measured = live_state(env)
++                extra = None
++                if extras is not None:
++                    extra = extras.read(time_left_s=(bound-executed)*env._control_dt)
++                    if on_request:
++                        extra.update(images_fresh=np.asarray(fresh), image_step=np.asarray(image_step))
+                 before = time.monotonic()
+-                actions = policy.predict(state, history.views(frames, request_index), request_index, policy_seed+request_index)
++                actions = policy.predict(state, history.views(frames, request_index), request_index, policy_seed+request_index,
++                                         extra=extra, fresh=fresh)
+                 timing['inference'] += time.monotonic()-before
+                 for action_index, action in enumerate(actions):
+                     tick = physics_tick(env); before = time.monotonic()
+@@ -165,7 +178,8 @@ def run(env, job, output, number, seed, capture):
+                     events.write(json.dumps(json_safe(dict(step=executed, request=request_index,
+                         action_index=action_index, action=action, native=returned)),allow_nan=False)+'\n')
+                     timing['audit'] += time.monotonic()-before
+-                    if schedule.capture(executed) or reason or executed == bound:
++                    fresh = False if on_request else fresh
++                    if (schedule.capture(executed) and (not on_request or policy.render_next())) or reason or executed == bound:
+                         def receive(images):
+                             frames.update({k:v.copy() for k,v in images.items()})
+                             history.record(executed, images)
+@@ -175,6 +189,7 @@ def run(env, job, output, number, seed, capture):
+                         timing['render'] += time.monotonic()-before
+                         before = time.monotonic(); videos.write(frames)
+                         timing['video'] += time.monotonic()-before; frame_steps.append(executed)
++                        fresh, image_step = True, executed
+                     if reason or executed == bound:
+                         break
+                 events.flush()
+diff --git a/handson/handson/sim/isaaclab/bimanual_assembly_env.py b/handson/handson/sim/isaaclab/bimanual_assembly_env.py
+index d10e3af4f63bbb79b7d71fb02bdeb8ea5dc43805..9b5268ca54525aad10958d5f1cedf0589ed7f5af 100644
+--- a/handson/handson/sim/isaaclab/bimanual_assembly_env.py
++++ b/handson/handson/sim/isaaclab/bimanual_assembly_env.py
+@@ -3780,6 +3780,8 @@ class BimanualAssemblyIsaacLabEnv(BimanualRuntimeSupport, gym.Env):
+         if slew_live_hand_targets:
+             self._newton_hand_live_goal_serial += 1
+ 
++        # Read-only receipt for extended EEF52 observations, before log formatting.
++        self._eef52_arm_modes = (status.get("right_arm"), status.get("left_arm"))
+         now = time.monotonic()
+         if now - self._last_control_log_time >= 2.0:
+             self._last_control_log_time = now
+diff --git a/handson/handson/sim/isaaclab/core_box_base.py b/handson/handson/sim/isaaclab/core_box_base.py
+index c1e9ae8e5c968123025dd8a3976c7f568f9d15db..dc3d1f84b36f00d1aa4c0b80c33992cd457d9355 100644
+--- a/handson/handson/sim/isaaclab/core_box_base.py
++++ b/handson/handson/sim/isaaclab/core_box_base.py
+@@ -1552,6 +1552,8 @@ class BimanualAssemblyIsaacLabEnv(BimanualRuntimeSupport, gym.Env):
+             robot.set_joint_position_target(target)
+             self._joint_targets[side] = target
+ 
++        # Read-only receipt for extended EEF52 observations, before log formatting.
++        self._eef52_arm_modes = (status.get("right_arm"), status.get("left_arm"))
+         now = time.monotonic()
+         if now - self._last_control_log_time >= 2.0:
+             self._last_control_log_time = now
+diff --git a/handson/handson/sim/isaaclab/core_device_cover_legacy_base.py b/handson/handson/sim/isaaclab/core_device_cover_legacy_base.py
+index 703af01ddf9507929e7147f7e02e59f6deb57476..d6cb482e156e7bd7f1e4a952803fabf1cdbb36e3 100644
+--- a/handson/handson/sim/isaaclab/core_device_cover_legacy_base.py
++++ b/handson/handson/sim/isaaclab/core_device_cover_legacy_base.py
+@@ -3166,6 +3166,8 @@ class BimanualAssemblyIsaacLabEnv(BimanualRuntimeSupport, gym.Env):
+         if slew_live_hand_targets:
+             self._newton_hand_live_goal_serial += 1
+ 
++        # Read-only receipt for extended EEF52 observations, before log formatting.
++        self._eef52_arm_modes = (status.get("right_arm"), status.get("left_arm"))
+         now = time.monotonic()
+         if now - self._last_control_log_time >= 2.0:
+             self._last_control_log_time = now
+diff --git a/handson/handson/sim/isaaclab/core_peg_base.py b/handson/handson/sim/isaaclab/core_peg_base.py
+index e1548564daf37f706a7e955fb84b8c9fa30f7450..26fdf2d116c49387b73b8e833470001a4f9dd8f1 100644
+--- a/handson/handson/sim/isaaclab/core_peg_base.py
++++ b/handson/handson/sim/isaaclab/core_peg_base.py
+@@ -1131,6 +1131,8 @@ class BimanualAssemblyIsaacLabEnv(BimanualRuntimeSupport, gym.Env):
+             robot.set_joint_position_target(target)
+             self._joint_targets[side] = target
+ 
++        # Read-only receipt for extended EEF52 observations, before log formatting.
++        self._eef52_arm_modes = (status.get("right_arm"), status.get("left_arm"))
+         now = time.monotonic()
+         if now - self._last_control_log_time >= 2.0:
+             self._last_control_log_time = now
+diff --git a/handson/handson/sim/isaaclab/core_photograph_base.py b/handson/handson/sim/isaaclab/core_photograph_base.py
+index a01dda7d3c69620a337bb32b283f7b55c2d1f2ad..8256f2b8c17bc41f9c51a0704cbd34f56a4dc18a 100644
+--- a/handson/handson/sim/isaaclab/core_photograph_base.py
++++ b/handson/handson/sim/isaaclab/core_photograph_base.py
+@@ -2050,6 +2050,8 @@ class BimanualAssemblyIsaacLabEnv(BimanualRuntimeSupport, gym.Env):
+             robot.set_joint_position_target(target)
+             self._joint_targets[side] = target
+ 
++        # Read-only receipt for extended EEF52 observations, before log formatting.
++        self._eef52_arm_modes = (status.get("right_arm"), status.get("left_arm"))
+         now = time.monotonic()
+         if now - self._last_control_log_time >= 2.0:
+             self._last_control_log_time = now
+diff --git a/handson/handson/sim/isaaclab/core_pitcher_base.py b/handson/handson/sim/isaaclab/core_pitcher_base.py
+index 6082172c2ede5aeb4902cba4ee3d479899221fbe..4b6d7febe26d03f019607db4991800b201d01ad9 100644
+--- a/handson/handson/sim/isaaclab/core_pitcher_base.py
++++ b/handson/handson/sim/isaaclab/core_pitcher_base.py
+@@ -1541,6 +1541,8 @@ class BimanualAssemblyIsaacLabEnv(BimanualRuntimeSupport, gym.Env):
+             robot.set_joint_position_target(target)
+             self._joint_targets[side] = target
+ 
++        # Read-only receipt for extended EEF52 observations, before log formatting.
++        self._eef52_arm_modes = (status.get("right_arm"), status.get("left_arm"))
+         now = time.monotonic()
+         if now - self._last_control_log_time >= 2.0:
+             self._last_control_log_time = now

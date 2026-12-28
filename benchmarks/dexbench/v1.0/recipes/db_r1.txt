@@ -1,0 +1,12 @@
+Task recipe (DB-R1 picking one fruit from a produce display; the task's own definition and the fixed furniture, no object positions):
+- Goal: take one fruit out of the pile in the produce display in front of you and put it in the basket to your right, and leave all the other fruit on the tray.
+- The fruit: the pile is all of one kind, and any one fruit of it counts. Each fruit is a rigid body, its longest side about 4.6 to 11.8 cm, weighing about 0.05 to 0.26 kg; the fruits of a kind differ in shape and size.
+- Fixed furniture, the display: the fruit lie in one compartment of a divided tray of the display, ahead of you. The tray's front edge is about 0.49 m ahead of the base.
+- Fixed furniture, the tray floor: it is at z 1.00 m at the front edge and rises toward the back by about 0.17 m for each metre.
+- Fixed furniture, the basket: it stands on a shopping cart to your right, its centre about 0.55 m from the base centre (x 0.05 m, y -0.55 m); its floor is at z 0.60 m, its rim at z 0.83 m, and its inside measures about 0.36 m (along x) by 0.24 m (along y).
+- Success, which ends the episode: for 1.0 s without a break, one fruit is in the basket, with its centre and its whole body inside the basket's walls and below the rim (to within 4 mm).
+- Also required for success, at the same time: that fruit is at rest, slower than 0.1 m/s and 6.0 rad/s, and let go: the hands push on it with at most 1 N and at most a quarter of its weight.
+- Also required for success, at the same time: the centre of every other fruit is still inside its compartment of the tray, between z 0.97 and 1.33 m.
+- Failure, which ends the episode: any fruit drops below z 0.45 m or leaves the area around the display and the basket; or a fruit that is at rest and let go lies neither on the tray nor in the basket; or more than one fruit is in the basket.
+- Otherwise the episode ends when its time runs out.
+- Start: you start in the teleoperation start pose, both hands raised in front of you; each turn's state gives where they are.

@@ -1,0 +1,16 @@
+Task recipe (DB-L3 packing an invoice sheet into a carton; the task's own definition and the fixed furniture, no object positions):
+- Goal: pick up an invoice sheet from the pile on the packing bench in front of you and put it in the open carton on the bench.
+- The sheets: a pile of four identical printed paper sheets lying on the bench, each 0.202 x 0.276 m and about 10 g.
+  Any one sheet of the pile counts.
+- The carton: an open box standing on the bench, about 0.30 x 0.29 m inside, with walls 0.165 m high.
+  It is fixed in place and does not move; four flaps are hinged along its rim and can swing.
+- Fixed furniture: the packing bench stands straight ahead and does not move during an episode.
+  The height of its worktop differs by a few centimetres between episodes.
+  The bench has an upper shelf.
+- Success, which ends the episode: one sheet is in the carton and nearly still.
+  Its centre is inside the carton, between its floor (or the filling on the floor, where that is higher) and its rim; at least 90% of its points are inside, where up to 1 cm outside the walls and 1 cm above the rim still counts; and no point of it moves at 0.30 m/s or faster.
+  There is no hold time, and letting go is not checked.
+- Failure, which ends the episode: the centre of any sheet falls more than 0.15 m below the bench top.
+  Otherwise the episode ends when its time runs out.
+- Start: you start facing the bench with the torso raised, the head tilted down and the hands open, the right arm posed differently from the left; each turn's state gives where your hands are.
+  The torso and the neck can turn (body).

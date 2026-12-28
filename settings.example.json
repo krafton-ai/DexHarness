@@ -1,0 +1,10 @@
+{
+  "state": "~/.local/state/dexharness",
+  "python": "/path/to/venv/bin/python",
+  "model": "YOUR_MODEL",
+  "effort": "medium",
+  "signin_home": "~/.config/dex-harness",
+  "dexbench": "/path/to/DexBench",
+  "dexbench_image": "YOUR_DEXBENCH_IMAGE",
+  "handson": "/path/to/HandsOn"
+}

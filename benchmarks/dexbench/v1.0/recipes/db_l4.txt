@@ -1,0 +1,20 @@
+Task recipe (DB-L4 turning parcels barcode-up onto a conveyor; the task's own definition and the fixed furniture, no object positions):
+- Goal: take each parcel that the infeed belt on your right brings to the work plate in front of you, turn it until its barcode faces up, and put it on the outfeed belt on your left.
+- The parcels: five per episode, one at a time, three or four cardboard boxes and one or two soft polybags, each with a barcode on one face.
+  The boxes are 0.27 x 0.26 x 0.22 m, 0.34 x 0.27 x 0.18 m, 0.32 x 0.27 x 0.20 m, 0.22 x 0.20 x 0.10 m or 0.27 x 0.19 x 0.16 m; the polybags are about 0.25 x 0.32 x 0.09 m or 0.22 x 0.29 x 0.05 m.
+  A box nominally weighs 1.0 kg and a polybag 0.08 to 0.30 kg; the actual weight differs from parcel to parcel.
+  Each parcel is put down on the infeed belt; the first comes as the episode starts, each next one 1 s after the one before it has been judged, and a judged parcel is taken away.
+- Fixed furniture: the work plate lies straight ahead, from x 0.39 to 1.29 m and from y -0.19 to +0.64 m, its top at z 0.821 m; it does not move.
+  The infeed belt runs on your right from y -2.12 to y -0.24 m, over x 0.465 to 1.215 m, its top at z 0.812 m.
+  The outfeed belt runs on your left beyond the plate's left end, from y +0.64 to y +1.00 m, over x 0.465 to 1.215 m, its top at z 0.800 m; the judging line is at y +0.91 m.
+  Both belts move to your left at 0.45 m/s.
+  Blue rails run along the sides of the belts.
+- Success, which ends the episode: all five parcels are delivered.
+  A parcel is delivered when it lies on the outfeed belt at the judging line for 0.1 s with its barcode within 60 degrees of straight up: its left end is past the line, its lowest point within 1 cm of the belt's top and its centre over the belt, and it has moved left at half the belt's speed or more (0.225 m/s) on average since it came to lie there. Letting go is not checked.
+- Failure, which ends the episode: the first parcel that fails.
+  A parcel fails when it is judged at the line with its barcode more than 60 degrees off straight up, when its lowest point drops below z 0.70 m, or when it has not been judged 20 s after it was put down.
+  A parcel that goes over a blue rail or off the edge of the work plate falls and fails; a parcel that comes to rest anywhere
+  but on the outfeed belt is never judged and fails 20 s after it was put down.
+  Otherwise the episode ends when its time runs out.
+- Start: you start crouched facing the work plate with the head tilted down and the hands open; each turn's state gives where your hands are.
+  The torso and the neck can turn (body). Turning the torso swings both arms, and anything they hold or push, around with it.

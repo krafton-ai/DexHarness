@@ -1,0 +1,21 @@
+Task recipe (DB-H3 taking one utensil out of a held bundle; the task's own definition and the fixed furniture, no object positions):
+- Goal: take the instructed utensil from your left hand and place it in the bin, and keep the other two utensils in your
+  left hand. The instruction names the utensil: the spoon, the fork or the table knife.
+- The utensils: one spoon, one fork and one table knife, each 15 to 23 cm long (they differ between episodes). At the
+  start your left hand already holds all three together. The task itself controls the fingers of the left hand: they keep
+  a yielding grip on the utensils for the whole episode, and commands to them have no effect. Both arms and the right
+  hand follow your commands.
+- Fixed furniture: a table stands in front of you; its top is at z 0.75 m. The bin stands on it, ahead of you and to your
+  right: its inside spans about x 0.49 to 0.77 m and y -0.20 to -0.10 m, and its floor is at z 0.757 m. The end of the bin
+  toward you is open above a low lip (top at z 0.78 m), its far end is a wall (top at about z 0.86 m), and its two long
+  sides slope between them.
+- Success, which ends the episode: the instructed utensil is in the bin: its centre is over the inside of the bin, its
+  lowest point is less than 8 mm above and less than 2 cm below the bin's floor, its highest point is below z 0.862 m,
+  and no link of the robot is within 3.5 cm of the box around it. The other two utensils are still with the left hand:
+  the centre of each is less than 18 cm from the left wrist and its lowest point is above z 0.77 m. All of this has held
+  for 0.5 s. Whether the utensil in the bin is still moving is not checked.
+- Failure, which ends the episode: any of the three utensils falls below z 0.60 m. Otherwise the episode ends when its
+  time runs out.
+- Start: you start crouched in front of the table with both arms bent in front of you, the left hand closed and the right
+  hand open, the head turned 5 degrees to the left and pitched down 45 degrees; each turn's state gives where your hands
+  are. The torso and the neck can turn (body).

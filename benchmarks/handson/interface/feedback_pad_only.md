@@ -1,0 +1,3 @@
+With "no", a pad initially at 0 rising above 0.1 N can stop that hand. Arm joint lag does not trigger a stop. Read `stopped_early` and `stop_check`. The stopped arm holds its measured pose and the fingers retain their joint targets. The other hand may continue. When neither hand has motion left after a stop, the host holds for three steps. Check both hands and the object before revising the path. Explicitly command a new pose for a stopped arm when ready.
+
+`pad_force_N` measures normal pad load. Zero can occur on an object the hand moves. Palm and finger-side contacts are unsensed. Check support through relative motion. A solved pose or load reading alone cannot establish a secure hold.

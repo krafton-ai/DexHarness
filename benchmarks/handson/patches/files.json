@@ -1,0 +1,66 @@
+{
+  "revision": "dcdd0f66f9de6221296d2eb650a3b14cd1f59490",
+  "patch_sha256": "e66e480cfc1867850f44867cb095e79c5757b79e326f3735e9233b571f311414",
+  "files": {
+    "handson/handson/evaluation/camera_contract.json": {
+      "upstream": "a12ce4790c60c60513518c307f467e4abba1cccd209a2934001a2864ecc722ed",
+      "patched": "a12ce4790c60c60513518c307f467e4abba1cccd209a2934001a2864ecc722ed"
+    },
+    "handson/handson/evaluation/native.py": {
+      "upstream": "5b7f31e2abd00dad524bc9898b78506dea7a30e8b214ac371e688bd6546d0338",
+      "patched": "a743d5f039241d63ce4d2b89de6540fb5a8b38c9aa8da9c23f489fc579ac8a11"
+    },
+    "handson/handson/evaluation/policy.py": {
+      "upstream": "b00eb6a80d824b1e82b73c35ca34157d3bff217e9bcded0207ffc92d48b6147c",
+      "patched": "0c53991a5cf71b3958ff1a8f9bbe74e6f055fd14fb67f90b2998ff3112b90856"
+    },
+    "handson/handson/evaluation/policy_extras.py": {
+      "upstream": null,
+      "patched": "7def236889abbf1ebd775c012e63fd37d67ed9d31d91242bbba23709c8fed85e"
+    },
+    "handson/handson/evaluation/rollout.py": {
+      "upstream": "0a42363f1ea60edccb928332ee961b6188cabe189e978da28dc933d34369c52e",
+      "patched": "17ef5dfa30fa94e3fc055ee61e67129425ef84ae9b3d18736e796a8a9bca293a"
+    },
+    "handson/handson/sim/envs/xmls/rokae_wuji1_left.xml": {
+      "upstream": "3ea14fea96cf1e80f9018418e32754cd409394a1beefe7eb2e8d46e4d3a86bae",
+      "patched": "3ea14fea96cf1e80f9018418e32754cd409394a1beefe7eb2e8d46e4d3a86bae"
+    },
+    "handson/handson/sim/envs/xmls/rokae_wuji1_right.xml": {
+      "upstream": "df86bf6bd1871a66fc806ade5661ae85abbab0f0cdee002e90e9444eb6e30301",
+      "patched": "df86bf6bd1871a66fc806ade5661ae85abbab0f0cdee002e90e9444eb6e30301"
+    },
+    "handson/handson/sim/isaaclab/bimanual_assembly_env.py": {
+      "upstream": "2ac1cc431fcdc34409f477d657efba343015ea8d65481859b15b7907c201d3f3",
+      "patched": "2f7cabcbe86de48c6d82265f04379176b29e192fc344b28e2bee78be92c80f5a"
+    },
+    "handson/handson/sim/isaaclab/core_box_base.py": {
+      "upstream": "47a79b04752d25479f0e669cec4692241586f14d4726a96dbbcaf4ca9aeaccc1",
+      "patched": "72a2a8115e1cf3b711b71ac8ad7283bd47ba1b6e36515133b2ff259c23488b9a"
+    },
+    "handson/handson/sim/isaaclab/core_device_cover_legacy_base.py": {
+      "upstream": "7d0284fa992e6b3df7be9e98a7db13e14e907cb0f513b724c2f48b87c20a2e38",
+      "patched": "516d3163a32b3c452220e47ea8b3f33712dd86c02faa81f33338fec0e5caa6d3"
+    },
+    "handson/handson/sim/isaaclab/core_peg_base.py": {
+      "upstream": "e43f64a6649a09b18163d72fecbc306c50e81d1eb262ba9e71fbdb95c5fed174",
+      "patched": "2216148b86e275bf6c1c3333e63b092e622191c6935d06e70b31f1969277a492"
+    },
+    "handson/handson/sim/isaaclab/core_photograph_base.py": {
+      "upstream": "16b5581822c5ae584b7864c79e619373cb0163a1a5ae051e7fa6675bf3ce5181",
+      "patched": "2e7332615e00dc94dfe786be8ac7ba5a1666c6619ec02294d0b9c1b155d272b2"
+    },
+    "handson/handson/sim/isaaclab/core_pitcher_base.py": {
+      "upstream": "c2603146b4ee2bfe9166e4897f1d51957765ed2cfcb6b8e041998fe5aa25cd49",
+      "patched": "79c94c602dc0d9aecf3308060f5767369cd6111ae0e089dfb3c6037be92413a8"
+    },
+    "handson/handson/sim/envs/xmls/wuji_hand1/meshes/left/left_palm_link.STL": {
+      "upstream": "23ce67ed4cdbbb6c8bfa7830f4ea9ce2906772b10a71a81e9eb439c90df7560d",
+      "patched": "23ce67ed4cdbbb6c8bfa7830f4ea9ce2906772b10a71a81e9eb439c90df7560d"
+    },
+    "handson/handson/sim/envs/xmls/wuji_hand1/meshes/right/right_palm_link.STL": {
+      "upstream": "1ba4495e3b7adc707d50150a8625a0ed3731fa42ab6d40e62ae7437da103ce5e",
+      "patched": "1ba4495e3b7adc707d50150a8625a0ed3731fa42ab6d40e62ae7437da103ce5e"
+    }
+  }
+}

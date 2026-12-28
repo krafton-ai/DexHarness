@@ -1,0 +1,10 @@
+{
+  "max_linear_speed": 0.3,
+  "eef_reference_frame": "world",
+  "hand": "generic",
+  "eef": true,
+  "no_grasp": true,
+  "robot_side": "handson",
+  "arm_lag_stop": true,
+  "stop_arm_rad": 0.34
+}

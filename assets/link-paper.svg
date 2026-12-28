@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="24" viewBox="0 0 150 24" role="img" aria-label="Paper · Technical report">
+<title>Paper · Technical report</title>
+<clipPath id="bounds"><rect width="150" height="24" rx="4"/></clipPath>
+<g clip-path="url(#bounds)"><rect width="150" height="24" fill="#273342"/><rect x="54" width="96" height="24" fill="#BC382D"/></g>
+<g fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" text-anchor="middle">
+<text x="27" y="16.3">Paper</text><text x="102" y="16.3">Tech Report</text></g>
+</svg>

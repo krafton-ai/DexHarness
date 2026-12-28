@@ -1,0 +1,22 @@
+Task recipe (DB-M3 fastening two bolts with a power driver; the task's own definition and the fixed furniture, no object positions):
+- Goal: pick up the power driver from the workbench to your right and use it to fasten the bolts B1 and B2 on the front of
+  the refrigerator that stands on the low conveyor in front of you. The other bolts do not count.
+- The driver: one power driver with a pistol grip and a cross bit, about 1.0 kg, standing on the workbench. Its motor runs
+  only while its trigger is pressed in by at least 2 mm, the right index finger pushes on the trigger with at least 0.2 N
+  and the bit pushes on B1 or B2 with at least 0.2 N; it then turns at up to 4 turns a second, in one direction.
+- The bolts: B1 and B2 are on the right-hand side of the refrigerator's centre hinge, side by side at the same height, B1
+  toward the middle and B2 outside it. Each has a cross recess and moves in as it turns, 5 mm in 4 turns.
+- Fixed furniture: the conveyor's near edge is about 0.51 m from the base; it crosses straight ahead at about 0.53 m and
+  runs from about (0.22, +1.10) to about (0.87, -1.21) m; its belt is at z 0.12 m. The refrigerator and its open doors do
+  not move. The refrigerator's top is at z 1.98 m, and its two freezer doors, hinged at about (0.45, +0.38) and
+  (0.69, -0.48) m, stand open at 160 degrees. Straight into the refrigerator's front is the base-frame direction
+  (0.96, 0.27, 0), about 15.5 degrees to the left of straight ahead, and the bolts go in along it. The corners of the
+  workbench's top are at about (0.23, -0.30), (0.47, -1.17), (-0.06, -1.31) and (-0.30, -0.45) m; it is at z 0.825 m.
+- Success, which ends the episode: B1 and B2 are both seated in two consecutive physics states. A bolt is seated when it
+  has made its 4 turns to within 1 degree and has gone in its 5 mm to within 0.1 mm, its travel matching its turns to
+  0.1 mm. The order and letting go of the driver are not checked.
+- Failure, which ends the episode: none; dropping the driver does not end it. Otherwise the episode ends when its time
+  runs out.
+- Start: you start crouched, the torso turned about 26 degrees to the right, both hands open and empty, the right arm
+  out to the side, the left elbow bent and the head looking down; each turn's state gives where your hands are. The
+  torso and the neck can turn (body).

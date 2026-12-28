@@ -1,0 +1,18 @@
+Task recipe (DB-H2 pouring water from a jug into a wine glass; the task's own definition and the fixed furniture, no object positions):
+- Goal: lift the jug with the right hand and pour its 100 mL of water into the wine glass.
+- The jug: one metal jug or pitcher with a handle on one side and its pouring lip on the opposite side; its rim is 14 to
+  23 cm above its base and it weighs 0.22 to 0.84 kg empty (the jug differs between episodes). The 100 mL of water is
+  already in it, and has settled, when the episode begins. It stands on the serving trolley in front of you.
+- The glass: one stemmed wine glass, 13 cm high, standing on the same trolley. The floor of its bowl is 6.5 cm above its
+  base, and the bowl holds about 180 mL to the rim.
+- Fixed furniture: the serving trolley stands in front of you. Its top is at z 0.80 m and is flat, 0.90 m wide and 0.60 m
+  deep, with a 3 cm rail on its far side and both ends and no rail on your side. The trolley is parked and does not
+  move.
+- Success, which ends the episode: at least 90 mL of the water is inside the glass's bowl and less than 5 mL is spilled,
+  and this has held without a break for 5 s. Water is spilled when it is outside both the jug and the glass and lower
+  than the floor of the glass's bowl. Putting the jug down and letting go of it are not checked.
+- Failure, which ends the episode: 5 mL or more of the water is spilled, or the jug falls below z 0.70 m. Otherwise the
+  episode ends when its time runs out.
+- Start: you start in the teleoperation ready pose, slightly crouched, both hands open, raised and drawn back to chest
+  height, the head pitched down 52 degrees; each turn's state gives where your hands are. The torso and the neck can turn
+  (body).

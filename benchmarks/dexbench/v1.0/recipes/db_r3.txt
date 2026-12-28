@@ -1,0 +1,12 @@
+Task recipe (DB-R3 placing a carton in a shelf slot; the task's own definition and the fixed furniture, no object positions):
+- Goal: take the instructed carton out of the raised tote to your right and place it in the empty slot on the shelf in front of you.
+- The carton: one carton, the only one in the tote; the instruction names it. Standing, it is about 0.09 to 0.27 m wide along the shelf, 0.02 to 0.06 m deep and 0.05 to 0.21 m high, weighing about 0.07 to 0.51 kg.
+- Fixed furniture, the shelf: its top is at z 1.00 m. The empty slot's centre is at about (0.64, -0.07) m in the base frame. The slot is as wide as the carton plus 4 cm, between cartons that stand on the shelf on either side.
+- Fixed furniture, the slot's front: it faces you; the slot's front plane is about 0.60 to 0.62 m ahead of the base, depending on the carton's depth.
+- Fixed furniture, the totes: a stack of six totes stands to your right; the carton is in the top one. The totes are turned about 6 degrees from your axes. The top tote measures about 0.55 m (roughly along x) by 0.35 m inside; its floor is at about z 0.90 m and its rim at z 1.08 m.
+- Success, which ends the episode: for 1.0 s without a break, the carton's centre is within 2 cm of the slot's centre, both along the shelf and in depth, and the carton rests on the shelf (its centre no more than 2.3 cm below and 1.2 cm above half its height over the shelf).
+- Also required for success, at the same time: the carton stands upright, leaning less than about 26 degrees, and is at rest, slower than 0.10 m/s and 0.1 rad/s.
+- Also required for success, at the same time: the right hand has let go: it pushes on the carton with at most 1 N, and the right wrist is at least 5 cm in front of the slot's front plane, toward you.
+- Also required for success, at the same time: no neighbouring carton is knocked: none has tipped past about 45 degrees, dropped more than 3 cm, risen more than 2 cm, or moved more than 5 cm along the shelf or in depth from where it stood.
+- Failure, which ends the episode: the carton falls below z 0.55 m or leaves the area around the totes and the shelf; or a neighbouring carton tips past about 45 degrees or drops more than 3 cm. Otherwise the episode ends when its time runs out.
+- Start: you start in the teleoperation start pose, both hands raised in front of you; each turn's state gives where they are. The torso and the neck can turn (body).

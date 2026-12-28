@@ -1,0 +1,62 @@
+{
+  "drive_bolts": {
+    "description": "Fasten two bolts with a power driver.",
+    "sha256": "898cdbdf9504b3b3d51ff54edb57b6efec6eac98b39a88181cd26aaa69681373"
+  },
+  "insert_drawer": {
+    "description": "Insert a detergent drawer into a washing machine.",
+    "sha256": "e87da4a6fbae5ef4ca9bb701d769ff9adcfbfc1d66e8c7592e4475984493727c"
+  },
+  "kit_moving_box": {
+    "description": "Place a part into a kit box on a moving conveyor.",
+    "sha256": "3bdaeff75a3994a174a9c4644a53972303335811c861a0daa93f126f4ef966df"
+  },
+  "orient_parcels": {
+    "description": "Turn parcels barcode-up and place them on a conveyor.",
+    "sha256": "d07761418540de89ec6091d74fc9ea26d0c66929b3cc080d93cf63d2641e97e8"
+  },
+  "pack_invoice": {
+    "description": "Pick the top invoice sheet from a stack and put it in a carton.",
+    "sha256": "684d2c95fdb51cda9fabbd43178b8a1b28652d76a1aed1e0c381c76053270353"
+  },
+  "pick_conveyor_bags": {
+    "description": "Pick polybags off a moving conveyor and place them in a tote.",
+    "sha256": "d6eca9edfb5fab59449a695d81dae7644a56c41704368277db7d2b72653d8f3d"
+  },
+  "pick_fruit": {
+    "description": "Pick one specified fruit from a produce display.",
+    "sha256": "9f81d9def4cd1a0856a7075565e0e1b9001aeb9a3756f1595a38be9b74a27dea"
+  },
+  "plug_connector": {
+    "description": "Insert a wiring harness connector into its socket.",
+    "sha256": "ec00b041e824b02a79b3dc21fa00ba13693c2a192d24cf3950c449853c23902d"
+  },
+  "pour_water": {
+    "description": "Pour water from a jug into a wine glass.",
+    "sha256": "2b07e08fab222c016a48848c4ef595ce0f7a8b7f386ca5490025e606ea60d1d1"
+  },
+  "retrieve_drink": {
+    "description": "Retrieve a specified drink from a packed refrigerator.",
+    "sha256": "36612b10ed9302d5d1a6ffc49d26103b1dbe084e75edc635640946d53771769a"
+  },
+  "separate_utensil": {
+    "description": "Remove one utensil from a held bundle and place it in the requested location.",
+    "sha256": "a185c7ca1395691a48c42a6c58b22cbb06be286164ff9b90536d06c4ede14bde"
+  },
+  "shelve_carton": {
+    "description": "Place a carton in a shelf slot.",
+    "sha256": "415675e2c05880d7f0cde58ac5ef846de51ecef10cad6580e975c2568d4b22b2"
+  },
+  "stack_dishes": {
+    "description": "Move a stack of dishes from a table as one stack.",
+    "sha256": "aa21599a9385a87ab39f041f9a1dddce8f97deb85c06ddbda0889577f5207f74"
+  },
+  "thread_leveling_leg": {
+    "description": "Thread a leveling leg into a cabinet by hand.",
+    "sha256": "ba268c31634a8fa6b8e98abce9d7fc20690607f54e59c4139675e6091debef6d"
+  },
+  "unload_parcel": {
+    "description": "Move a parcel from a cage to a conveyor.",
+    "sha256": "3f1642fa2a11d3052fa25d95aab79ae1f7eeb2f6a05ca361da0543c20bba92ca"
+  }
+}

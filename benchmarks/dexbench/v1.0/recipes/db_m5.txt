@@ -1,0 +1,17 @@
+Task recipe (DB-M5 putting a part into a kit box on a moving conveyor; the task's own definition and the fixed furniture, no object positions):
+- Goal: pick one part from the yellow parts bin and place it in the empty compartment of the kit box before the box reaches the end of the moving conveyor; the instruction names the part.
+- The part: one of a pile of parts of the same kind lying in the bin, between about 4 and 18 cm in its longest dimension (for example a bolt, a roller, a bearing, a pipe elbow or a stepper motor).
+  Any one part of the bin counts.
+- The kit box: an open box, 0.37 x 0.275 m outside, riding on the conveyor; its inside has four compartments, each 0.17 x 0.12 m, whose floors are at about z 0.76 m.
+  Three compartments already hold a part of the same kind and one is empty.
+- Fixed furniture: the conveyor runs across in front of you, from your left to your right, at 0.1 m/s.
+  Its belt is at z 0.75 m and spans x 0.40 to 1.20 m between two side frames, each 3 cm thick; the belt ends on your right at y -0.80 m.
+  The parts bin stands to your left on a shelf whose top is at z 0.70 m; it does not move. Its inside spans x -0.10 to +0.33 m and y +0.375 to +0.625 m, its floor is at z 0.71 m and its highest wall reaches z 0.85 m.
+- Success, which ends the episode: one part from the bin is in the empty compartment, the hands have let go of it, and the kit box is still on the belt, all for 0.5 s.
+  The part's centre is over the compartment, its lowest corner is at most 5 mm above the compartment's floor, and it sticks out past the compartment's edges by less than 15% of its bounding box's diagonal.
+  The hands press on the part with at most 1 N or a quarter of its weight, whichever is less.
+  The kit box's bottom corners are all within 1 cm of the belt's surface and between the side frames.
+- Failure, which ends the episode: the kit box's front edge reaches the end of the belt.
+  Dropping a part does not end the episode. Otherwise the episode ends when its time runs out.
+- Start: you start leaned over the parts bin with the head turned to the left and tilted down and the hands open; each turn's state gives where your hands are.
+  The torso and the neck can turn (body).

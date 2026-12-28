@@ -1,0 +1,77 @@
+{
+  "h1": {
+    "task_recipe": "db_h1",
+    "recipe_file": "",
+    "sha256": "f213d5304e395a0bc15a5013df34f99c3b8d03877e444cfe8edac3e33f559636"
+  },
+  "h2": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_h2.txt",
+    "sha256": "674585b495fb2318ca360a4b96d056d408918cea4a0c39ab673f327bdbd22381"
+  },
+  "h3": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_h3.txt",
+    "sha256": "0e945cb8714c9a095b3454c57f946ab48bf8439c6c505e5dc511295f0600550b"
+  },
+  "l1": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_l1.txt",
+    "sha256": "78cd92a0702f855d8d3c4c331e43670748135ca298366b9b445dbaa52ac3944f"
+  },
+  "l2": {
+    "task_recipe": "db_l2",
+    "recipe_file": "",
+    "sha256": "ff5d0d89f351bc792e5d253dac089d26f1be968e0156fd5215fd2255f58106dc"
+  },
+  "l3": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_l3.txt",
+    "sha256": "b8de542099be1a7ac2ec7e0c91d6c3c0aa374f7d9c062c46b5054b98ade96f28"
+  },
+  "l4": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_l4.txt",
+    "sha256": "10f66009a6c84f8d30a311cfeef570ff7aa70f6d9c698a7d28db6f3b6951e0af"
+  },
+  "m1": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_m1.txt",
+    "sha256": "43893d9ac03d4401ef1d3a2dc8bb47308247af58001842537efd4db769d4addb"
+  },
+  "m2": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_m2.txt",
+    "sha256": "ab9153800a441f177e371da19aac08c7daf7627ee09ffe46647d1a2319648a94"
+  },
+  "m3": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_m3.txt",
+    "sha256": "2216994d26f771e4e5615bdd8c69e61847feed5f3e5d8f2dec0a4e4b90c73fef"
+  },
+  "m4": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_m4.txt",
+    "sha256": "fd174a938738446ad01f29072165f07aae93112dab1275ee0afc3937133f12b3"
+  },
+  "m5": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_m5.txt",
+    "sha256": "caf15aee9b583cec53a4cd327fc1e8249ba9e60b4a420f3a5ee5fd35345124cf"
+  },
+  "r1": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_r1.txt",
+    "sha256": "74829164ed69f32c107715f5551ebf3489340676438b7962f35b6dffc9d391b9"
+  },
+  "r2": {
+    "task_recipe": "db_r2",
+    "recipe_file": "",
+    "sha256": "35197b5271dc7dd4eb6523bfc6e739e131893fe9a505e6a889ec2cf50dbf6686"
+  },
+  "r3": {
+    "task_recipe": "",
+    "recipe_file": "recipes/db_r3.txt",
+    "sha256": "c41bb8b4289a19361d101d67f4f643729ccae256cecd061297443f74063e74ab"
+  }
+}

@@ -1,0 +1,19 @@
+Task recipe (DB-M2 inserting a harness connector into its socket on a refrigerator liner; the task's own definition and the fixed furniture, no object positions):
+- Goal: pick up the loose connector from the refrigerator liner in front of you, insert it into its matching socket on the
+  liner and press it fully into place.
+- The connector: one 16-pin harness plug, its housing about 21 mm wide and 18 mm high, weighing about 17 g, standing loose
+  on the liner. A 0.18 m cable runs from it to a point that does not move; the cable touches only the liner's panel and walls.
+- Fixed furniture: the liner stands on a low line straight ahead. The line's near edge is about 0.39 m ahead of the base,
+  its far edge about 1.30 m, it spans about y -1.20..+1.20 m, and its top is at z 0.20 m. The plug's seat in its socket is
+  at about (0.55, -0.25) m in the base frame, at z 1.00 m (the plug's origin when seated). The plug goes in along the
+  base-frame direction (0.02, 0.70, -0.71), to your left and down at about 45 degrees; the mating stroke is 11.5 mm. A
+  second, larger plug is already seated in a socket of its own. A workstation stands to
+  your left: the near edge of its worktop is about y +0.40 m, its far edge about y +1.20 m, it reaches from about 0.28 m
+  ahead of the base to about 1.12 m behind it, and its worktop is at z 0.75 m.
+- Success, which ends the episode: the plug is seated: within 1 mm of its seat along the insertion direction, at most
+  0.5 mm off that line, and turned less than 2 degrees from its seated orientation in any direction, and all of this has
+  held for 2.0 s. Letting go is not checked.
+- Failure, which ends the episode: the plug falls below z 0.90 m (10 cm below its seat), or the second plug moves more
+  than 3 mm from its seat. Otherwise the episode ends when its time runs out.
+- Start: you start in the teleoperation ready pose, both hands open and empty, raised and drawn back to chest height, and
+  the head looking down; each turn's state gives where your hands are. The torso and the neck can turn (body).
