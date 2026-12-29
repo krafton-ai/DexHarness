@@ -162,7 +162,11 @@ Copy [settings.example.json](./settings.example.json) to `settings.json` before 
   title  = {{DexHarness}: Harness Learning for Dexterous Manipulation},
   author = {Jeon, Dongjae and Kim, Hyunseung and Lee, Kangwook},
   year   = {2026},
-  month  = dec
+  month  = dec,
+  eprint = {2612.42300},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url    = {https://arxiv.org/abs/2612.42300}
 }
 ```
 
@@ -170,4 +174,4 @@ Copy [settings.example.json](./settings.example.json) to `settings.json` before 
 
 Copyright 2026 KRAFTON AI. DexHarness is released under the [Apache License 2.0](./LICENSE). It builds on Astranomy, DexBench, HandsOn and other open-source work. See [third-party notices](./NOTICE.md) for credits and licenses, including those for the scenes in the demo video and figures.
 
-[paper]: #citation
+[paper]: https://arxiv.org/abs/2612.42300
