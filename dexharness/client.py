@@ -185,7 +185,9 @@ class Client:
                 self.hand_target = {k: v for k, v in self.hand_target.items() if not k.startswith(str(stop.get("hand")))}  # and that arm
         msg["decision_support"] = decision_support(self.decisions, state, msg["motion_feedback"], self.shapes)  # last, in the archive too
         text, why = json.dumps(msg), None
-        for attempt in range(self.max_attempts):
+        # A rejected proposal still spends a decision, even on the same observation.
+        attempts = min(self.max_attempts, MAX_DECISIONS - self.decisions)
+        for attempt in range(attempts):
             ans = self.post("/act", {"text": text, "images": imgs, "cameras": cams, "state": {**state, "torso_target": self.torso_target}} if attempt == 0 else {"text": text})
             args = dict(ans["arguments"]); self.decisions += 1
             try:
@@ -211,5 +213,5 @@ class Client:
                 why = str(e)[:600]; text = json.dumps({"rejected": why, "note": "Nothing was executed. Call execute_goal again with a valid goal."})
                 b.log({"episode": b.episode, "decision": self.decisions, "rejected": why, "arguments": args})
                 self.post("/result", {"turn": ans["turn"], "accepted": False, "reason": why})
-        print(f"[harness] {self.max_attempts} rejected answers: hold ({why})", flush=True)
+        print(f"[harness] {attempts} rejected answers: hold ({why})", flush=True)
         return b.hold(state), HELD_STEPS, {"note": "held"}
